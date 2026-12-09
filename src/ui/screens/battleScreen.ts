@@ -1,11 +1,12 @@
 import type { Screen } from '../../app';
-import { bgm, sfx } from '../../audio';
+import { bgm, sfx, type SoundName } from '../../audio';
 import { isTypingKey } from '../../engine/keyInput';
 import { Battle, type BattleEvent, type BattleOptions, type BattlePlayer } from '../../game/battle';
 import { accuracy, TypingSession } from '../../game/stats';
 import type { EnemyDef } from '../../data/types';
 import { Bar } from '../bar';
 import { h } from '../dom';
+import type { TopicDisplay } from '../../game/settings';
 import { TopicView } from '../topicView';
 
 export type BattleResult = 'victory' | 'defeat' | 'escape';
@@ -18,6 +19,8 @@ export interface BattleScreenOptions {
   battleOptions?: BattleOptions;
   /** ローマ字ガイドを表示するか */
   showGuide?: boolean;
+  /** お題の出し方 */
+  topicDisplay?: TopicDisplay;
   onEnd: (result: BattleResult, battle: Battle, session: TypingSession) => void;
 }
 
@@ -46,6 +49,7 @@ export class BattleScreen implements Screen {
   constructor(private readonly opts: BattleScreenOptions) {
     this.battle = new Battle(opts.enemy, opts.player, opts.battleOptions);
     this.topicView.showGuide = opts.showGuide ?? true;
+    this.topicView.display = opts.topicDisplay ?? 'both';
     const e = opts.enemy;
     this.enemyEmoji = h('div', { class: `enemy-emoji${e.boss ? ' boss' : ''}` }, e.emoji);
     this.message = h('div', { class: 'battle-message' }, e.intro ? `${e.name}「${e.intro}」` : `${e.name} があらわれた！`);
@@ -160,17 +164,17 @@ export class BattleScreen implements Screen {
           this.say(ev.text);
           break;
         case 'castStart':
-          sfx.play('confirm');
+          sfx.play('cast');
           this.say(`${ev.spell.emoji} ${ev.spell.name} の呪文をとなえはじめた…`);
           break;
         case 'spell':
           if (ev.damage !== undefined) {
-            sfx.play('spell');
+            sfx.play(spellSound(ev.spell.id));
             this.flash('magic');
             this.popDamage(ev.damage, ev.critical, 'magic');
             this.say(`${ev.spell.emoji} ${ev.spell.name}！ ${name} に ${ev.damage} のダメージ！`);
           } else {
-            sfx.play('heal');
+            sfx.play(spellSound(ev.spell.id));
             this.flash('heal');
             this.popPlayerDamage(`+${ev.heal ?? 0}`, 'heal');
             this.say(`${ev.spell.emoji} ${ev.spell.name}！ HPが ${ev.heal} 回復した！`);
@@ -315,5 +319,23 @@ export class BattleScreen implements Screen {
     this.el.classList.remove('shake');
     void this.el.offsetWidth;
     this.el.classList.add('shake');
+  }
+}
+
+/** まほうごとの効果音 */
+function spellSound(id: string): SoundName {
+  switch (id) {
+    case 'fireball':
+      return 'spellFire';
+    case 'ice_blade':
+      return 'spellIce';
+    case 'thunder_spear':
+      return 'spellThunder';
+    case 'healing_light':
+      return 'cureSmall';
+    case 'earth_blessing':
+      return 'cureBig';
+    default:
+      return 'spell';
   }
 }

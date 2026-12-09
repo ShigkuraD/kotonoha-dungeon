@@ -2,6 +2,7 @@ import { unlockAudio } from './audio';
 import { isImeKey } from './engine/keyInput';
 import { ConfirmDialog, type DialogOptions } from './ui/dialog';
 import { h } from './ui/dom';
+import { KanjiLayer } from './ui/kanji';
 
 /** 画面（タイトル・町・バトルなど）の共通の形 */
 export interface Screen {
@@ -20,11 +21,14 @@ export class App {
   private dialog: ConfirmDialog | null = null;
   private readonly host: HTMLElement;
   private readonly imeBanner: HTMLElement;
+  /** 画面の文字を漢字にする（設定） */
+  readonly kanji: KanjiLayer;
 
   constructor(readonly root: HTMLElement) {
     this.host = h('div', { class: 'screen-host' });
     this.imeBanner = h('div', { class: 'ime-banner' }, '⚠ IMEをオフにしてください（半角英数モードにしてね）');
     root.replaceChildren(this.host, this.imeBanner);
+    this.kanji = new KanjiLayer(root);
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
     window.addEventListener('pointerdown', () => unlockAudio());
   }

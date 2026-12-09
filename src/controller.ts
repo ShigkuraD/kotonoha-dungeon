@@ -39,10 +39,12 @@ export class GameController {
   ) {
     this.settings = loadSettings(storage);
     this.applyAudioSettings();
+    this.app.kanji.setEnabled(this.settings.kanji);
   }
 
   private applyAudioSettings() {
     sfx.enabled = this.settings.sound;
+    sfx.setVolume(this.settings.soundVolume / 100);
     bgm.setEnabled(this.settings.music);
     bgm.setVolume(this.settings.musicVolume / 100);
   }
@@ -109,6 +111,7 @@ export class GameController {
         settings: this.settings,
         onChange: (s) => {
           this.applyAudioSettings();
+          this.app.kanji.setEnabled(s.kanji);
           saveSettings(this.storage, s);
         },
         onBack,
@@ -231,6 +234,7 @@ export class GameController {
         player: combat,
         header,
         showGuide: this.settings.showGuide,
+        topicDisplay: this.settings.topicDisplay,
         battleOptions: { enemySpeed: DIFFICULTY_SPEED[this.settings.difficulty] },
         onEnd: (result, _battle, session) => {
           p.hp = combat.hp;

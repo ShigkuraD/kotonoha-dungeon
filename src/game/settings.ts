@@ -1,13 +1,22 @@
-/** 設定（効果音・BGM・ローマ字ガイド・難易度）。セーブデータとは別に保存する */
+/** 設定（効果音・BGM・文字の表示・ローマ字ガイド・難易度）。セーブデータとは別に保存する */
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
 
+/** お題の出し方：漢字とよみ ／ 漢字だけ ／ ひらがなだけ */
+export type TopicDisplay = 'both' | 'kanji' | 'kana';
+
 export interface Settings {
   sound: boolean;
+  /** 効果音の音量（0〜100、10 きざみ） */
+  soundVolume: number;
   /** BGM を流すか */
   music: boolean;
   /** BGM の音量（0〜100、10 きざみ） */
   musicVolume: number;
+  /** 画面の文字を漢字にするか（false ならひらがな多め） */
+  kanji: boolean;
+  /** お題の出し方 */
+  topicDisplay: TopicDisplay;
   showGuide: boolean;
   difficulty: Difficulty;
 }
@@ -25,10 +34,25 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   hard: 'むずかしい',
 };
 
+export const TOPIC_DISPLAY_NAMES: Record<TopicDisplay, string> = {
+  both: '漢字とよみ',
+  kanji: '漢字だけ',
+  kana: 'ひらがなだけ',
+};
+
 export const SETTINGS_KEY = 'kotonoha-dungeon/settings';
 
 export function defaultSettings(): Settings {
-  return { sound: true, music: true, musicVolume: 50, showGuide: true, difficulty: 'normal' };
+  return {
+    sound: true,
+    soundVolume: 70,
+    music: true,
+    musicVolume: 50,
+    kanji: false,
+    topicDisplay: 'both',
+    showGuide: true,
+    difficulty: 'normal',
+  };
 }
 
 export function loadSettings(storage: Pick<Storage, 'getItem'>): Settings {
@@ -39,8 +63,11 @@ export function loadSettings(storage: Pick<Storage, 'getItem'>): Settings {
     const v = JSON.parse(raw) as Partial<Settings>;
     return {
       sound: typeof v.sound === 'boolean' ? v.sound : base.sound,
+      soundVolume: normalizeVolume(v.soundVolume, base.soundVolume),
       music: typeof v.music === 'boolean' ? v.music : base.music,
       musicVolume: normalizeVolume(v.musicVolume, base.musicVolume),
+      kanji: typeof v.kanji === 'boolean' ? v.kanji : base.kanji,
+      topicDisplay: v.topicDisplay && v.topicDisplay in TOPIC_DISPLAY_NAMES ? v.topicDisplay : base.topicDisplay,
       showGuide: typeof v.showGuide === 'boolean' ? v.showGuide : base.showGuide,
       difficulty: v.difficulty && v.difficulty in DIFFICULTY_SPEED ? v.difficulty : base.difficulty,
     };

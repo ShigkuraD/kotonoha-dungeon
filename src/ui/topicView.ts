@@ -1,4 +1,5 @@
 import type { RomajiMatcher } from '../engine/romaji';
+import type { TopicDisplay } from '../game/settings';
 import { h } from './dom';
 
 export interface TopicLike {
@@ -18,6 +19,8 @@ export class TopicView {
   private readonly romaLine: HTMLElement;
   private matcher: RomajiMatcher | null = null;
   showGuide = true;
+  /** お題の出し方：漢字とよみ ／ 漢字だけ ／ ひらがなだけ */
+  display: TopicDisplay = 'both';
 
   constructor() {
     this.textEl = h('div', { class: 'topic-text' });
@@ -38,6 +41,7 @@ export class TopicView {
     this.matcher = matcher;
     this.textEl.textContent = topic.text;
     this.el.classList.toggle('spell', kind === 'spell');
+    this.el.dataset.display = this.display;
     this.el.classList.remove('pop');
     void this.el.offsetWidth; // アニメーションをやり直すため
     this.el.classList.add('pop');

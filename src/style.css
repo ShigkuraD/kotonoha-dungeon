@@ -1323,3 +1323,25 @@ kbd {
   font-size: 13px;
   letter-spacing: 0.05em;
 }
+
+/* ---------- お題の出し方（設定） ---------- */
+.topic[data-display='kanji'] .topic-yomi {
+  display: none;
+}
+.topic[data-display='kana'] .topic-text {
+  display: none;
+}
+.topic[data-display='kana'] .topic-yomi {
+  margin-top: 0;
+  font-size: 34px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+}
+.topic[data-display='kana'] .topic-yomi .rest {
+  color: var(--text);
+}
+@media (max-height: 860px) {
+  .topic[data-display='kana'] .topic-yomi {
+    font-size: 28px;
+  }
+}

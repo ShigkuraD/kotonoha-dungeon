@@ -90,14 +90,26 @@ describe('セーブ・ロード', () => {
 describe('設定', () => {
   it('保存して読み込める', () => {
     const storage = new MemoryStorage();
-    const s = { sound: false, music: false, musicVolume: 30, showGuide: false, difficulty: 'hard' } as const;
+    const s = {
+      sound: false,
+      soundVolume: 40,
+      music: false,
+      musicVolume: 30,
+      kanji: true,
+      topicDisplay: 'kana',
+      showGuide: false,
+      difficulty: 'hard',
+    } as const;
     saveSettings(storage, s);
     expect(loadSettings(storage)).toEqual(s);
   });
   it('ないとき・壊れているときは初期値', () => {
     const storage = new MemoryStorage();
     expect(loadSettings(storage)).toEqual(defaultSettings());
-    storage.setItem(SETTINGS_KEY, JSON.stringify({ difficulty: 'ultra', sound: 'yes', music: 1, musicVolume: 'big' }));
+    storage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ difficulty: 'ultra', sound: 'yes', music: 1, musicVolume: 'big', kanji: 'on', topicDisplay: 'romaji' }),
+    );
     expect(loadSettings(storage)).toEqual(defaultSettings());
   });
   it('BGM の設定がない古い設定も読める。音量は 0〜100 の 10 きざみにそろえる', () => {

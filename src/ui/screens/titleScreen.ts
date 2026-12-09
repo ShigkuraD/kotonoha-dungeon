@@ -36,7 +36,7 @@ export class TitleScreen implements Screen {
         h('kbd', {}, 'Enter'),
         '　／　IMEはオフ（半角英数）にしてね',
       ]),
-      h('p', { class: 'credit' }, '音楽：魔王魂'),
+      h('p', { class: 'credit' }, '音楽：魔王魂　／　効果音：効果音ラボ'),
     ]);
     setBackdrop('radial-gradient(ellipse at 50% 20%, #3b2c7a 0%, #161230 45%, #0b0915 100%)');
   }
