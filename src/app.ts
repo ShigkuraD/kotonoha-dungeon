@@ -1,4 +1,4 @@
-import { sfx } from './audio';
+import { unlockAudio } from './audio';
 import { isImeKey } from './engine/keyInput';
 import { ConfirmDialog, type DialogOptions } from './ui/dialog';
 import { h } from './ui/dom';
@@ -26,7 +26,7 @@ export class App {
     this.imeBanner = h('div', { class: 'ime-banner' }, '⚠ IMEをオフにしてください（半角英数モードにしてね）');
     root.replaceChildren(this.host, this.imeBanner);
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
-    window.addEventListener('pointerdown', () => sfx.unlock());
+    window.addEventListener('pointerdown', () => unlockAudio());
   }
 
   show(screen: Screen) {
@@ -54,7 +54,7 @@ export class App {
   }
 
   private onKeyDown(e: KeyboardEvent) {
-    sfx.unlock(); // ブラウザの自動再生制限のため、キー操作のときに音声を有効にする
+    unlockAudio(); // ブラウザの自動再生制限のため、キー操作のときに音声を有効にする
     if (isImeKey(e)) {
       this.imeBanner.classList.add('show');
       return;

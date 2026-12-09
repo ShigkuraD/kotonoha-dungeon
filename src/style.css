@@ -1314,3 +1314,12 @@ kbd {
 .shop .menu-note {
   flex: none;
 }
+
+/* ---------- クレジット ---------- */
+.credit {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}

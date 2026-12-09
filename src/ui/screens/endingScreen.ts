@@ -46,6 +46,7 @@ export class EndingScreen implements Screen {
       h('div', { class: 'ending-level' }, `最終レベル ${opts.player.level}　／　所持金 ${opts.player.gold} G`),
       statsView('冒険ぜんたいのタイピング', opts.stats, { showTime: true }),
       h('div', { class: 'panel narrow' }, [this.menu.el]),
+      h('p', { class: 'credit' }, '音楽：魔王魂'),
     ]);
     this.result.style.display = 'none';
     this.el = h('div', { class: 'ending' }, [this.roll, this.result]);

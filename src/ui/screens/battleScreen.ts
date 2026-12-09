@@ -1,5 +1,5 @@
 import type { Screen } from '../../app';
-import { sfx } from '../../audio';
+import { bgm, sfx } from '../../audio';
 import { isTypingKey } from '../../engine/keyInput';
 import { Battle, type BattleEvent, type BattleOptions, type BattlePlayer } from '../../game/battle';
 import { accuracy, TypingSession } from '../../game/stats';
@@ -201,12 +201,14 @@ export class BattleScreen implements Screen {
           break;
         case 'victory':
           sfx.play('victory');
+          bgm.stop(); // 勝ったら戦闘曲をフェードアウトして、ファンファーレを聞かせる
           this.castLabel.style.display = 'none';
           this.enemyEmoji.classList.add('defeated');
           this.say(`${name} をたおした！　[Enter] でつぎへ`);
           break;
         case 'defeat':
           sfx.play('gameOver');
+          bgm.stop();
           this.el.classList.add('defeat');
           this.say('ちからつきた…　[Enter] でつづける');
           break;

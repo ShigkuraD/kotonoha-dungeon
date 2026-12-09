@@ -1,6 +1,6 @@
 import type { App } from './app';
-import { sfx } from './audio';
-import { getFloor } from './data/floors';
+import { bgm, sfx } from './audio';
+import { getFloor, LAST_FLOOR } from './data/floors';
 import { spellsForLevel } from './data/spells';
 import type { EnemyDef } from './data/types';
 import { advanceRun, isBossStep, nextEnemy, startRun, type DungeonRun } from './game/dungeon';
@@ -38,7 +38,13 @@ export class GameController {
     private readonly storage: StorageLike = window.localStorage,
   ) {
     this.settings = loadSettings(storage);
+    this.applyAudioSettings();
+  }
+
+  private applyAudioSettings() {
     sfx.enabled = this.settings.sound;
+    bgm.setEnabled(this.settings.music);
+    bgm.setVolume(this.settings.musicVolume / 100);
   }
 
   start() {
@@ -54,6 +60,7 @@ export class GameController {
   // ---------------- タイトル・設定 ----------------
 
   private showTitle() {
+    bgm.play('title');
     const save = loadGame(this.storage);
     const floorInfo = save ? `Lv ${save.player.level}・${save.player.clearedFloor > 0 ? `${save.player.clearedFloor}階クリア` : '冒険のはじまり'}` : undefined;
     this.app.show(
@@ -101,7 +108,7 @@ export class GameController {
       new SettingsScreen({
         settings: this.settings,
         onChange: (s) => {
-          sfx.enabled = s.sound;
+          this.applyAudioSettings();
           saveSettings(this.storage, s);
         },
         onBack,
@@ -115,6 +122,7 @@ export class GameController {
   private showTown(message?: string) {
     this.run = null;
     this.save();
+    bgm.play('town');
     this.app.show(
       new TownScreen({
         player: this.player,
@@ -156,6 +164,7 @@ export class GameController {
   }
 
   private showDungeon() {
+    bgm.play('dungeon');
     this.app.show(
       new DungeonScreen({
         player: this.player,
@@ -212,6 +221,7 @@ export class GameController {
       spells: spellsForLevel(p.level),
       items: p.items,
     };
+    bgm.play(isBossStep(run) ? (run.floor === LAST_FLOOR ? 'lastBoss' : 'boss') : 'battle');
     const header = isBossStep(run)
       ? `${floor.floor}階 ${floor.name}　最深部`
       : `${floor.floor}階 ${floor.name}　${run.step + 1} / ${floor.battles} 戦目`;
@@ -245,6 +255,9 @@ export class GameController {
     const levelUps = gainExp(p, enemy.exp);
     const outcome = advanceRun(run);
     if (outcome !== 'next') p.clearedFloor = Math.max(p.clearedFloor, run.floor);
+
+    // 勝ったあとは、ダンジョンの曲（ゲームクリアならエンディングの曲）にもどす
+    bgm.play(outcome === 'gameCleared' ? 'ending' : 'dungeon');
 
     const choices: MenuItem[] = [];
     if (outcome === 'next') {
@@ -280,6 +293,7 @@ export class GameController {
   }
 
   private onDefeat() {
+    bgm.stop();
     setBackdrop('radial-gradient(ellipse at top, #3a1020 0%, #0a0810 60%)');
     const before = this.player.gold;
     applyGameOver(this.player);
@@ -296,6 +310,7 @@ export class GameController {
 
   private showEnding() {
     this.run = null;
+    bgm.play('ending');
     sfx.play('clear');
     this.app.show(
       new EndingScreen({
