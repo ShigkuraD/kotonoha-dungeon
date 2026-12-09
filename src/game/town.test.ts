@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyGameOver, newPlayer, playerStats } from './player';
-import { buyEquipment, buyItem, equip, innPrice, stayAtInn, useItemOutside } from './town';
+import { buyEquipment, buyItem, equip, innPrice, maxBuyable, stayAtInn, useItemOutside } from './town';
 import { ARMORS, getEquipment, WEAPONS } from '../data/equipment';
-import { getItem } from '../data/items';
+import { getItem, MAX_ITEM_COUNT } from '../data/items';
 
 describe('武器屋・防具屋', () => {
   it('買うとゴールドが減り、すぐ装備されて攻撃力が上がる', () => {
@@ -68,6 +68,27 @@ describe('道具屋', () => {
     const p = newPlayer();
     p.gold = 0;
     expect(buyItem(p, 'herb')).toBe('notEnoughGold');
+  });
+
+  it('まとめて買える。足りないときや持ちきれないときは 1 こも買わない', () => {
+    const p = newPlayer();
+    p.gold = 35;
+    p.items = { herb: 3 };
+    const price = getItem('herb').price;
+    expect(maxBuyable(p, 'herb')).toBe(Math.floor(35 / price));
+    expect(buyItem(p, 'herb', 4)).toBe('notEnoughGold');
+    expect(p.items.herb).toBe(3);
+    expect(buyItem(p, 'herb', 3)).toBe('ok');
+    expect(p.items.herb).toBe(6);
+    expect(p.gold).toBe(35 - price * 3);
+
+    p.gold = 10000;
+    p.items.herb = MAX_ITEM_COUNT - 2;
+    expect(maxBuyable(p, 'herb')).toBe(2);
+    expect(buyItem(p, 'herb', 3)).toBe('full');
+    expect(p.items.herb).toBe(MAX_ITEM_COUNT - 2);
+    expect(buyItem(p, 'herb', 2)).toBe('ok');
+    expect(maxBuyable(p, 'herb')).toBe(0);
   });
 
   it('バトルの外で回復アイテムを使える（満タンのときは使わない）', () => {

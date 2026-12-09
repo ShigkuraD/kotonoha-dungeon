@@ -9,6 +9,7 @@ import { loadGame, saveGame } from './game/save';
 import { DIFFICULTY_SPEED, loadSettings, saveSettings, type Settings } from './game/settings';
 import { emptyStats, mergeStats, type TypingSession, type TypingStatsData } from './game/stats';
 import { setBackdrop } from './ui/backdrop';
+import { h } from './ui/dom';
 import type { MenuItem } from './ui/menu';
 import { BattleScreen, type BattleResult } from './ui/screens/battleScreen';
 import { DungeonScreen } from './ui/screens/dungeonScreen';
@@ -129,7 +130,9 @@ export class GameController {
   }
 
   private showShop(kind: ShopKind) {
-    this.app.show(new ShopScreen({ kind, player: this.player, onBack: () => this.showTown(), onChange: () => this.save() }));
+    this.app.show(
+      new ShopScreen({ kind, player: this.player, confirm: this.app.confirm, onBack: () => this.showTown(), onChange: () => this.save() }),
+    );
   }
 
   private showStatus(onBack: () => void) {
@@ -159,9 +162,38 @@ export class GameController {
         run: this.run!,
         onProceed: () => this.startBattle(),
         onItems: () => this.showStatus(() => this.showDungeon()),
-        onReturnToTown: () => this.showTown('町にもどってきた。'),
+        onReturnToTown: () => this.confirmReturnToTown(),
       }),
     );
+  }
+
+  /**
+   * ダンジョンのとちゅうで町にもどる。
+   * この階の進み具合が消えてしまうときは、先に確認のポップアップを出す。
+   */
+  private confirmReturnToTown() {
+    const run = this.run;
+    if (!run || run.step === 0) {
+      this.showTown('町にもどってきた。');
+      return;
+    }
+    const floor = getFloor(run.floor);
+    const progress = isBossStep(run)
+      ? `いま ${floor.floor}階「${floor.name}」のボスの手前まで進んでいます。`
+      : `いま ${floor.floor}階「${floor.name}」で、${floor.battles} 戦のうち ${run.step} 戦に勝っています。`;
+    this.app.confirm({
+      emoji: '⚠️',
+      tone: 'warn',
+      title: '町にもどりますか？',
+      lines: [
+        progress,
+        h('b', {}, `町にもどると、この階の進み具合はリセットされ、つぎは 1 戦目からになります。`),
+        'レベル・ゴールド・どうぐ・装備は そのまま残ります。',
+      ],
+      confirmLabel: '町にもどる（進み具合はリセット）',
+      cancelLabel: 'ダンジョンにのこる',
+      onConfirm: () => this.showTown(`町にもどってきた。${floor.floor}階は 1 戦目からになる。`),
+    });
   }
 
   private startBattle() {
@@ -217,7 +249,11 @@ export class GameController {
     const choices: MenuItem[] = [];
     if (outcome === 'next') {
       choices.push({ label: 'つぎへ すすむ', action: () => this.showDungeon() });
-      choices.push({ label: '町にもどる', description: 'この階は最初からになる', action: () => this.showTown('町にもどってきた。') });
+      choices.push({
+        label: '町にもどる',
+        description: 'この階の進み具合はリセットされ、つぎは 1 戦目からになる',
+        action: () => this.confirmReturnToTown(),
+      });
     } else if (outcome === 'floorCleared') {
       const next = getFloor(run.floor + 1);
       choices.push({ label: '町にもどる', description: '休んで装備をととのえよう', action: () => this.showTown(`${run.floor}階をクリアした！ ${next.floor}階への道がひらけた。`) });

@@ -1,4 +1,4 @@
-type Child = Node | string | null | undefined | false;
+export type Child = Node | string | null | undefined | false;
 
 /** 小さな DOM 生成ヘルパー。文字列の子は textContent として入るので HTML として解釈されない */
 export function h<K extends keyof HTMLElementTagNameMap>(

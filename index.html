@@ -4,10 +4,56 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-    <title>ことのはダンジョン</title>
+    <title>ことのはダンジョン｜ブラウザで遊べるローマ字タイピングRPG</title>
+    <meta
+      name="description"
+      content="ことのはダンジョンは、ブラウザですぐ遊べる無料のローマ字タイピングRPGです。お題を打って敵をたおし、5つの階層を進んで「やみの王」をめざします。shi/si、tu/tsu など色々なローマ字入力に対応。インストール不要・登録不要。"
+    />
+    <link rel="canonical" href="https://shigkurad.github.io/kotonoha-dungeon/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content="ことのはダンジョン" />
+    <meta property="og:title" content="ことのはダンジョン｜ブラウザで遊べるローマ字タイピングRPG" />
+    <meta
+      property="og:description"
+      content="お題を打って敵をたおす、無料のローマ字タイピングRPG。5つの階層を進んで「やみの王」をめざそう。"
+    />
+    <meta property="og:url" content="https://shigkurad.github.io/kotonoha-dungeon/" />
+    <meta name="twitter:card" content="summary" />
+    <style>
+      /* スクリプトを読みこむまでのあいだ、白い画面にならないように */
+      html,
+      body {
+        margin: 0;
+        background: #12101f;
+        color: #ece8ff;
+      }
+      .boot {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 64px 24px;
+        text-align: center;
+        font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+        line-height: 1.7;
+      }
+      .boot h1 {
+        font-size: 40px;
+      }
+      .boot p {
+        color: #9a92c4;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- ゲームが始まると、この中身は置きかわる -->
+      <div class="boot">
+        <h1>ことのはダンジョン</h1>
+        <p>ブラウザで遊べる、ローマ字入力のタイピングRPG。表示されたお題を打って敵に攻撃し、5つの階層の最深部にいる「やみの王」をたおそう。</p>
+        <p>読みこみ中…</p>
+        <noscript><p>このゲームを遊ぶには JavaScript を有効にしてください。</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

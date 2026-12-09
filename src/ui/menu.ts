@@ -28,10 +28,20 @@ export class Menu {
   private readonly desc: HTMLElement;
   onMove?: () => void;
 
-  constructor(items: MenuItem[], private readonly opts: { numbered?: boolean; columns?: boolean } = {}) {
+  constructor(
+    items: MenuItem[],
+    private readonly opts: {
+      numbered?: boolean;
+      columns?: boolean;
+      /** 下に説明文を出すか（お店のように別の場所にくわしく出すときは false） */
+      showDescription?: boolean;
+      /** カーソルが動いたとき（キーでもマウスでも）に呼ばれる */
+      onSelect?: (index: number) => void;
+    } = {},
+  ) {
     this.list = h('div', { class: `menu-list${opts.columns ? ' columns' : ''}` });
     this.desc = h('div', { class: 'menu-desc' });
-    this.el = h('div', { class: 'menu' }, [this.list, this.desc]);
+    this.el = h('div', { class: 'menu' }, opts.showDescription === false ? [this.list] : [this.list, this.desc]);
     this.setItems(items);
   }
 
@@ -120,5 +130,6 @@ export class Menu {
       ),
     );
     this.desc.textContent = this.items[this.index]?.description ?? '';
+    this.opts.onSelect?.(this.index);
   }
 }

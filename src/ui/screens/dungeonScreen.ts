@@ -45,7 +45,10 @@ export class DungeonScreen implements Screen {
     if (opts.onReturnToTown) {
       items.push({
         label: '町にもどる',
-        description: '町にもどって休んだり買い物をしたりできる（この階は最初からになる）',
+        description:
+          run.step > 0
+            ? '町で休んだり買い物をしたりできる。ただし、この階の進み具合はリセットされる'
+            : '町にもどって休んだり買い物をしたりできる',
         action: () => opts.onReturnToTown!(),
       });
     }

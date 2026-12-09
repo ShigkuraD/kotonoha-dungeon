@@ -1092,3 +1092,225 @@ kbd {
   font-size: 0.9em;
   text-align: center;
 }
+
+/* ---------- お店のくわしい説明 ---------- */
+.shop-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 250px;
+  border-color: var(--accent2);
+}
+.shop-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.shop-detail-emoji {
+  font-size: 48px;
+  line-height: 1;
+}
+.shop-detail-name {
+  font-size: 22px;
+  font-weight: bold;
+}
+.shop-detail-price {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 18px;
+}
+.shop-detail-desc {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.shop-detail-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 16px;
+}
+.shop-detail-facts dt {
+  color: var(--muted);
+}
+.shop-detail-facts dd {
+  margin: 0;
+}
+.shop-detail-state {
+  margin-top: auto;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.shop-detail-state.ok {
+  color: var(--accent2);
+}
+.shop-detail-state.bad {
+  color: var(--bad);
+}
+.shop-detail-state.muted {
+  color: var(--muted);
+}
+.compare-line {
+  font-size: 20px;
+}
+.down {
+  color: var(--bad);
+}
+
+/* ---------- 確認ポップアップ ---------- */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 4, 14, 0.72);
+  animation: dialog-fade 0.15s ease-out;
+}
+@keyframes dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+.dialog {
+  width: min(480px, 100%);
+  padding: 22px 24px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 2px solid var(--accent2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  animation: dialog-in 0.18s ease-out;
+}
+.dialog.warn {
+  border-color: var(--gauge);
+}
+@keyframes dialog-in {
+  from {
+    transform: translateY(12px) scale(0.97);
+  }
+}
+.dialog-emoji {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.dialog-title {
+  margin: 6px 0 10px;
+  font-size: 24px;
+}
+.dialog.warn .dialog-title {
+  color: var(--gauge);
+}
+.dialog-line {
+  margin: 6px 0;
+  line-height: 1.6;
+}
+.dialog-line b {
+  color: var(--accent);
+}
+.dialog-qty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+.dialog-qty-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--bg2);
+  font-size: 22px;
+  cursor: pointer;
+}
+.dialog-qty-btn:hover {
+  border-color: var(--accent2);
+}
+.dialog-qty-value {
+  min-width: 4em;
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: bold;
+}
+.dialog-qty-max {
+  color: var(--muted);
+  font-size: 14px;
+}
+.dialog-summary {
+  margin: 6px 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.dialog-total {
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: bold;
+}
+.dialog-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+.dialog-button {
+  justify-content: center;
+}
+.dialog-button.confirm .menu-label {
+  color: var(--accent);
+  font-weight: bold;
+}
+.dialog-button .menu-label {
+  flex: 0 1 auto;
+}
+.dialog-hint {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.shop-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'list detail'
+    'list status';
+  gap: 16px;
+  align-items: start;
+}
+.shop-list {
+  grid-area: list;
+}
+.shop-detail {
+  grid-area: detail;
+}
+.shop-body > .status-panel {
+  grid-area: status;
+}
+/* 画面がせまいときは、説明 → 一覧 → ステータス の順にたてに並べる */
+@media (max-width: 900px) {
+  .shop-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'detail'
+      'list'
+      'status';
+  }
+  .shop-detail {
+    min-height: 0;
+  }
+}
+.shop .menu-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shop .menu-note {
+  flex: none;
+}

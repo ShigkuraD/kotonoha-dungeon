@@ -26,15 +26,24 @@ export function equip(p: PlayerData, id: string) {
   else p.armorId = id;
 }
 
-/** 道具を買う */
-export function buyItem(p: PlayerData, id: string): BuyResult {
+/** 道具を買う（quantity こ まとめて） */
+export function buyItem(p: PlayerData, id: string, quantity = 1): BuyResult {
   const item = getItem(id);
+  const n = Math.max(1, Math.floor(quantity));
   const count = p.items[id] ?? 0;
-  if (count >= MAX_ITEM_COUNT) return 'full';
-  if (p.gold < item.price) return 'notEnoughGold';
-  p.gold -= item.price;
-  p.items[id] = count + 1;
+  if (count + n > MAX_ITEM_COUNT) return 'full';
+  if (p.gold < item.price * n) return 'notEnoughGold';
+  p.gold -= item.price * n;
+  p.items[id] = count + n;
   return 'ok';
+}
+
+/** いまのゴールドと持ち物で、その道具を最大いくつ買えるか */
+export function maxBuyable(p: PlayerData, id: string): number {
+  const item = getItem(id);
+  const room = MAX_ITEM_COUNT - (p.items[id] ?? 0);
+  const affordable = item.price > 0 ? Math.floor(p.gold / item.price) : room;
+  return Math.max(0, Math.min(room, affordable));
 }
 
 /** 宿屋の料金（レベルが上がると少し高くなる） */
