@@ -1,0 +1,1094 @@
+:root {
+  --bg: #12101f;
+  --bg2: #1c1930;
+  --panel: #241f3d;
+  --panel2: #2e2850;
+  --line: #463e73;
+  --text: #ece8ff;
+  --muted: #9a92c4;
+  --accent: #ffd166;
+  --accent2: #7ad7ff;
+  --good: #7be495;
+  --bad: #ff6b81;
+  --hp: #5fd38d;
+  --mp: #6aa9ff;
+  --gauge: #ff9f43;
+  --font: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+  --mono: 'Consolas', 'Menlo', 'Courier New', monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(ellipse at top, #241d45 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 18px;
+}
+
+#app {
+  max-width: 980px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  position: relative;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- お題 ---------- */
+.topic {
+  text-align: center;
+  padding: 20px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+}
+.topic.spell {
+  border-color: #a77bff;
+  box-shadow: 0 0 24px rgba(167, 123, 255, 0.35);
+}
+.topic.pop {
+  animation: topic-pop 0.18s ease-out;
+}
+@keyframes topic-pop {
+  from {
+    transform: scale(0.97);
+    opacity: 0.4;
+  }
+}
+.topic-text {
+  font-size: 34px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  min-height: 1.3em;
+}
+.topic-yomi {
+  margin-top: 8px;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+}
+.topic-yomi .done {
+  color: var(--accent);
+}
+.topic-yomi .rest {
+  color: var(--muted);
+}
+.topic-roma {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+.topic-roma .done {
+  color: var(--accent);
+}
+.topic-roma .next {
+  color: var(--text);
+  border-bottom: 3px solid var(--accent2);
+}
+.topic-roma .rest {
+  color: var(--muted);
+}
+.topic-roma.miss .next {
+  animation: miss-flash 0.25s;
+}
+@keyframes miss-flash {
+  0%,
+  60% {
+    color: var(--bad);
+    border-color: var(--bad);
+    background: rgba(255, 107, 129, 0.25);
+  }
+}
+
+.ime-banner {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--bad);
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+.ime-banner.show {
+  display: block;
+  animation: banner-in 0.2s ease-out;
+}
+@keyframes banner-in {
+  from {
+    transform: translate(-50%, -20px);
+    opacity: 0;
+  }
+}
+
+/* ---------- 共通 ---------- */
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.up {
+  color: var(--good);
+}
+.panel {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+}
+.panel.narrow {
+  width: min(420px, 100%);
+  margin: 0 auto;
+}
+
+/* ---------- メニュー ---------- */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--bg2);
+  cursor: pointer;
+  text-align: left;
+  font-size: 18px;
+}
+.menu-item.selected {
+  border-color: var(--accent);
+  background: var(--panel2);
+}
+.menu-item.selected::before {
+  content: '▶';
+  color: var(--accent);
+  font-size: 14px;
+}
+.menu-item.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.menu-label {
+  flex: 1;
+}
+.menu-note {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.menu-desc {
+  min-height: 1.5em;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- ステータス ---------- */
+.status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.status-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: bold;
+}
+.status-gold {
+  color: var(--accent);
+}
+.status-detail {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- ダンジョン ---------- */
+.dungeon {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.floor-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.floor-emoji {
+  font-size: 64px;
+}
+.floor-number {
+  color: var(--accent);
+  font-weight: bold;
+}
+.floor-title h2 {
+  font-size: 32px;
+}
+.floor-desc {
+  margin: 0;
+  color: var(--muted);
+}
+.progress-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.step {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: var(--bg2);
+  border: 3px solid var(--line);
+  opacity: 0.55;
+}
+.step.done {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.step.current {
+  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.5);
+  animation: step-pulse 1.4s ease-in-out infinite;
+}
+.step.boss {
+  width: 68px;
+  height: 68px;
+  font-size: 32px;
+}
+@keyframes step-pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+.step-line {
+  width: 48px;
+  height: 4px;
+  background: var(--line);
+}
+.step-line.done {
+  background: var(--accent);
+  opacity: 0.6;
+}
+.dungeon-body,
+.result-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+/* ---------- リザルト ---------- */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.result-title {
+  text-align: center;
+  font-size: 34px;
+  color: var(--accent);
+}
+.result-title.big {
+  font-size: 40px;
+  text-shadow: 0 0 18px rgba(255, 209, 102, 0.6);
+}
+.result-enemy {
+  text-align: center;
+  font-size: 20px;
+}
+.result-emoji {
+  font-size: 36px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.result-rewards {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  font-size: 22px;
+}
+.levelup-box {
+  text-align: center;
+  padding: 14px;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  background: rgba(255, 209, 102, 0.08);
+  animation: levelup-glow 1.6s ease-in-out infinite;
+}
+.levelup-title {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  animation: levelup-in 0.7s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes levelup-in {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes levelup-glow {
+  50% {
+    box-shadow: 0 0 26px rgba(255, 209, 102, 0.45);
+  }
+}
+.levelup-stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-top: 8px;
+}
+
+/* ---------- タイトル ---------- */
+.title-screen {
+  text-align: center;
+  padding-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.title-deco {
+  font-size: 72px;
+  animation: enemy-idle 3s ease-in-out infinite;
+}
+.title-sub {
+  color: var(--accent2);
+  letter-spacing: 0.3em;
+  font-size: 16px;
+}
+.title-logo {
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow:
+    0 4px 0 #000,
+    0 0 30px rgba(122, 215, 255, 0.35);
+}
+.title-logo .accent {
+  color: var(--accent);
+}
+.title-story {
+  margin: 0 auto 12px;
+  max-width: 560px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ---------- 町・お店 ---------- */
+.town,
+.shop,
+.status-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.town-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.town-title h2 {
+  font-size: 30px;
+}
+.town-emoji {
+  font-size: 56px;
+}
+.town-message {
+  min-height: 1.6em;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-left: 4px solid var(--accent2);
+}
+.town-body {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.status-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.status-col h3 {
+  font-size: 17px;
+  color: var(--accent2);
+  margin-bottom: 6px;
+}
+.status-col h3.mt {
+  margin-top: 14px;
+}
+.spell-list {
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: 1.8;
+}
+.spell-list .locked {
+  opacity: 0.45;
+}
+.small {
+  font-size: 14px;
+}
+.menu-item.dim .menu-label,
+.menu-item.dim .menu-note {
+  opacity: 0.5;
+}
+
+/* ---------- バトルのコマンド・メニュー ---------- */
+.battle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+.boss-tag {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--bad);
+  color: #fff;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  animation: step-pulse 1.2s ease-in-out infinite;
+}
+.topic-area {
+  position: relative;
+}
+.cast-label {
+  text-align: center;
+  color: #c9a8ff;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+.battle-menu {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px solid var(--accent2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 160px;
+}
+.battle-menu-title {
+  color: var(--accent2);
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.battle-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg2);
+}
+.battle-menu-item .menu-label {
+  flex: 0 0 auto;
+  min-width: 9em;
+}
+.battle-menu-item .muted {
+  flex: 1;
+}
+.battle-menu-item.disabled {
+  opacity: 0.45;
+}
+.command-bar {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.command.active {
+  color: var(--accent2);
+  font-weight: bold;
+}
+.bar-gauge.danger .bar-fill {
+  background: linear-gradient(#ff8fa0, var(--bad));
+}
+.battle.escaped .enemy-emoji {
+  opacity: 0.3;
+  transition: opacity 0.6s;
+}
+
+/* ---------- 統計 ---------- */
+.live-stats {
+  font-family: var(--mono);
+  color: var(--accent2);
+}
+.stats-view h3 {
+  font-size: 17px;
+  color: var(--accent2);
+  margin-bottom: 10px;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.stat-cell {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg2);
+  text-align: center;
+}
+.stat-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.stat-value {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: bold;
+}
+.weak-keys {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.weak-key kbd {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.good {
+  color: var(--good);
+}
+
+/* ---------- 演出 ---------- */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  animation: hurt-flash 0.5s forwards;
+}
+.screen-flash.critical {
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.35), transparent 70%);
+}
+.screen-flash.magic {
+  background: radial-gradient(circle, rgba(167, 123, 255, 0.45), transparent 70%);
+}
+.screen-flash.heal {
+  background: radial-gradient(circle, rgba(123, 228, 149, 0.35), transparent 70%);
+}
+.levelup-burst {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 60;
+}
+.levelup-ring {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 6px solid var(--accent);
+  box-shadow: 0 0 40px var(--accent);
+  animation: ring-out 1.2s ease-out forwards;
+}
+@keyframes ring-out {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+.levelup-big {
+  font-size: 72px;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-shadow:
+    0 0 24px #ff9f43,
+    0 4px 0 #000;
+  animation: levelup-big 1.6s ease-out forwards;
+}
+@keyframes levelup-big {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+.battle.boss-battle .enemy-area::before {
+  content: '';
+  position: absolute;
+  inset: -10px 15%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 70, 100, 0.18), transparent 70%);
+  animation: step-pulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- 設定・エンディング ---------- */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.panel.wide {
+  width: min(620px, 100%);
+}
+.ending {
+  padding-top: 30px;
+}
+.ending-roll {
+  text-align: center;
+}
+.ending-sun {
+  font-size: 96px;
+  animation: enemy-idle 3s ease-in-out infinite;
+}
+.ending-roll p {
+  margin: 10px 0;
+  font-size: 22px;
+  opacity: 0;
+  animation: story-in 1.2s ease-out forwards;
+}
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ending-skip {
+  margin-top: 30px;
+}
+.ending-result {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: story-in 0.8s ease-out;
+}
+.ending-level {
+  text-align: center;
+  font-size: 20px;
+}
+
+/* ---------- 画面の高さが低いとき（ノートPCなど） ---------- */
+@media (max-height: 860px) {
+  #app {
+    padding-top: 12px;
+  }
+  .battle {
+    gap: 10px;
+  }
+  .enemy-area {
+    padding: 0;
+  }
+  .enemy-emoji {
+    font-size: 68px;
+  }
+  .enemy-emoji.boss {
+    font-size: 88px;
+  }
+  .topic {
+    padding: 14px 16px;
+  }
+  .topic-text {
+    font-size: 28px;
+  }
+  .topic-yomi {
+    font-size: 19px;
+  }
+  .topic-roma {
+    font-size: 23px;
+  }
+  .player-hud {
+    padding: 10px 16px;
+  }
+}
+
+/* ---------- メッセージ画面 ---------- */
+.message-screen {
+  text-align: center;
+  padding-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.message-emoji {
+  font-size: 96px;
+}
+.message-screen h2 {
+  font-size: 36px;
+}
+.message-screen p {
+  margin: 0;
+  color: var(--muted);
+}
+.message-screen .panel {
+  margin-top: 20px;
+}
+.message-screen.gameover h2 {
+  color: var(--bad);
+}
+
+/* ---------- バー ---------- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar-title {
+  font-weight: bold;
+  width: 2.2em;
+  font-size: 15px;
+  color: var(--muted);
+}
+.bar-track {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  border-radius: 9px;
+  background: #0d0b18;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.25s ease-out;
+}
+.bar-label {
+  position: absolute;
+  inset: 0;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+  font-family: var(--mono);
+  font-weight: bold;
+  color: #fff;
+  text-shadow:
+    0 0 2px #000,
+    0 0 3px #000,
+    0 1px 0 #000;
+}
+.bar-hp .bar-fill {
+  background: linear-gradient(#7af0a8, var(--hp));
+}
+.bar-hp.low .bar-fill {
+  background: linear-gradient(#ff8fa0, var(--bad));
+}
+.bar-mp .bar-fill {
+  background: linear-gradient(#9cc6ff, var(--mp));
+}
+.bar-enemy-hp .bar-fill {
+  background: linear-gradient(#ff8fa0, #e8445e);
+}
+.bar-gauge .bar-fill {
+  background: linear-gradient(#ffc078, var(--gauge));
+  transition: none;
+}
+.bar-gauge.low .bar-fill {
+  background: linear-gradient(#ffc078, var(--gauge));
+}
+.bar-exp .bar-fill {
+  background: linear-gradient(#ffe39a, var(--accent));
+}
+
+/* ---------- バトル ---------- */
+.battle {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.enemy-area {
+  position: relative;
+  text-align: center;
+  padding: 10px 0 6px;
+}
+.enemy-area .bar {
+  width: 360px;
+  margin: 6px auto 0;
+}
+.enemy-emoji {
+  font-size: 96px;
+  line-height: 1.1;
+  display: inline-block;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
+  animation: enemy-idle 2.4s ease-in-out infinite;
+}
+.enemy-emoji.boss {
+  font-size: 128px;
+}
+@keyframes enemy-idle {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.enemy-emoji.hit {
+  animation: enemy-hit 0.35s;
+}
+@keyframes enemy-hit {
+  0%,
+  100% {
+    transform: translateX(0);
+    filter: brightness(1);
+  }
+  20% {
+    transform: translateX(-10px);
+    filter: brightness(3);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+.enemy-emoji.defeated {
+  animation: enemy-defeat 0.8s forwards;
+}
+@keyframes enemy-defeat {
+  to {
+    transform: scale(0.2) rotate(30deg);
+    opacity: 0;
+    filter: brightness(4);
+  }
+}
+.enemy-name {
+  font-size: 22px;
+  font-weight: bold;
+}
+.battle-message {
+  min-height: 1.6em;
+  text-align: center;
+  font-size: 18px;
+}
+.player-hud {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+}
+.player-bars {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.player-bars .bar-track {
+  height: 22px;
+}
+.player-bars .bar-label {
+  line-height: 20px;
+  font-size: 14px;
+}
+.combo {
+  min-width: 140px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: bold;
+  color: var(--muted);
+}
+.combo.hot {
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(255, 209, 102, 0.6);
+}
+.battle.shake {
+  animation: screen-shake 0.4s;
+}
+@keyframes screen-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-12px, 4px);
+  }
+  30% {
+    transform: translate(10px, -6px);
+  }
+  45% {
+    transform: translate(-8px, 2px);
+  }
+  60% {
+    transform: translate(6px, 4px);
+  }
+  80% {
+    transform: translate(-3px, -2px);
+  }
+}
+.battle.shake::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(255, 40, 70, 0.25);
+  animation: hurt-flash 0.4s forwards;
+}
+@keyframes hurt-flash {
+  to {
+    opacity: 0;
+  }
+}
+.battle.defeat {
+  filter: grayscale(0.85) brightness(0.7);
+  transition: filter 1s;
+}
+.critical-label {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  font-size: 34px;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 12px #ff9f43,
+    0 2px 0 #000;
+  animation: critical-in 0.9s ease-out forwards;
+}
+@keyframes critical-in {
+  0% {
+    transform: translateX(-50%) scale(2.2);
+    opacity: 0;
+  }
+  20% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) translateY(-20px);
+    opacity: 0;
+  }
+}
+
+/* ---------- 演出 ---------- */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.damage-pop {
+  position: absolute;
+  top: 30px;
+  transform: translateX(-50%);
+  font-size: 40px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 0 6px #ff4d6d,
+    0 2px 0 #000;
+  animation: damage-pop 0.9s ease-out forwards;
+}
+.damage-pop.critical {
+  font-size: 56px;
+  color: var(--accent);
+  text-shadow:
+    0 0 10px #ff9f43,
+    0 2px 0 #000;
+}
+.damage-pop.player {
+  top: -10px;
+  left: 120px;
+  font-size: 34px;
+  color: var(--bad);
+  text-shadow: 0 2px 0 #000;
+}
+.damage-pop.player.heal {
+  color: var(--good);
+}
+.damage-pop.magic {
+  color: #e2c7ff;
+  text-shadow:
+    0 0 12px #a77bff,
+    0 2px 0 #000;
+}
+@keyframes damage-pop {
+  0% {
+    transform: translate(-50%, 10px) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(-50%, -10px) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -60px) scale(1);
+    opacity: 0;
+  }
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+  margin-top: 14px;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: var(--bg2);
+  font-family: var(--mono);
+  font-size: 0.9em;
+  text-align: center;
+}
